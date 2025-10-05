@@ -15,6 +15,8 @@
         @error('email')<p class="text-red-500 text-sm">{{ $message }}</p>@enderror
 
         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Login</button>
+        <p class="mt-3 text-sm">Don't have an account? <a href="{{ route('register') }}" class="text-blue-600">Register</a></p>
+        <p class="mt-3 text-sm"><a href="{{ route('password.request') }}" class="text-blue-600">forgot password</a></p>
     </form>
 </body>
 </html>

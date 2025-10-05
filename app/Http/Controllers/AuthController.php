@@ -2,11 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LoginHistory;
+use App\Models\Master;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function registerPage(){
+        return view('auth.register');
+    }
+
+    public function register(Request $request){
+        $request->validate([
+            'name' => 'required',
+            'email'=> 'required|email',
+            'password' => 'required'
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password)
+        ]);
+
+        Auth::login($user);
+        return redirect()->intended(route('dashboard', absolute:false));
+    }
     // Show login page
     public function loginPage()
     {
@@ -15,39 +39,27 @@ class AuthController extends Controller
 
     // Handle login
     public function postLogin(Request $request)
-{
-    // ✅ Validate request directly (no manual Validator::make)
-    $validated = $request->validate([
-        'email'    => 'required|email',
-        'password' => 'required',
-    ], [
-        'email.required' => 'Email is required',
-        'email.email'    => 'Please enter a valid email address',
-        'password.required' => 'Password is required',
-    ]);
+    {
+        // ✅ Validate request directly (no manual Validator::make)
+        $credential = $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required',
+        ], [
+            'email.required' => 'Email is required',
+            'email.email'    => 'Please enter a valid email address',
+            'password.required' => 'Password is required',
+        ]);
 
-    // ✅ Attempt login with Auth::attempt
-    if (Auth::attempt([
-        'email'    => $validated['email'],
-        'password' => $validated['password'],
-        'user_type'=> 3 // your legacy logic for type=3
-    ])) {
-        $request->session()->regenerate(); // prevents session fixation
+        // Hash::make($request->password);
 
-        return redirect()->route('admin.dashboard')
-            ->with('success', trans('admin::users.login.success'));
+        if(Auth::attempt($credential)){   
+            $request->session()->regenerate();
+            return redirect()->intended(route('dashboard', absolute:false));
+        }
+        
+
+        return back()->withErrors(['email' => "Provided credential do not match with records"])->withInput();
     }
-
-    // ❌ Login failed
-    return back()->withErrors([
-        'email' => "no login",
-    ])->withInput();
-}
-
-    // Show register page
-
-
-    // Handle register
 
     // Dashboard
     public function dashboard()
